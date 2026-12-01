@@ -71,7 +71,7 @@ export default defineContentScript({
     const feed = new FeedView((replay) => {
       if (!replay) {
         const primary = document.querySelector('[data-testid="primaryColumn"]') ?? document;
-        cleaner.scan(primary);
+        cleaner.scan(document);
         capture.scan(primary);
         capture.prune();
       }
@@ -96,6 +96,13 @@ export default defineContentScript({
 
     const reconcile = async (roots: ParentNode[]) => {
       if (stopped || lifetime.isInvalid) return;
+      const scanClean = () => {
+        for (const root of roots) {
+          if (root instanceof Node && !root.isConnected && root !== document) continue;
+          cleaner.scan(root);
+        }
+      };
+      scanClean();
       const route = readRoute();
       const identity = readIdentity();
       const key = identity ? `handle:${identity.handle}` as AccountKey : null;
@@ -158,7 +165,7 @@ export default defineContentScript({
           context = opened;
           capture.bind(context, route);
           const primary = document.querySelector('[data-testid="primaryColumn"]') ?? document;
-          cleaner.scan(primary);
+          cleaner.scan(document);
           capture.scan(primary);
         } catch (error) {
           if (error instanceof AppError && error.code === 'STALE_CONTEXT') needsRefresh = true;
@@ -180,9 +187,9 @@ export default defineContentScript({
       }
       if (!context) return;
       capture.bind(context, route);
+      scanClean();
       for (const root of roots) {
         if (root instanceof Node && !root.isConnected && root !== document) continue;
-        cleaner.scan(root);
         capture.scan(root);
       }
       capture.prune();
@@ -206,7 +213,7 @@ export default defineContentScript({
         if (stopped || lifetime.isInvalid) return;
         processing = true;
         needsReconcile = false;
-        const roots = dirty.size > 100 ? [document.querySelector('[data-testid="primaryColumn"]') ?? document] : [...dirty];
+        const roots = dirty.size > 100 ? [document] : [...dirty];
         dirty.clear();
         void reconcile(roots).catch((error) => report('history', errorMessage(error))).finally(() => {
           processing = false;

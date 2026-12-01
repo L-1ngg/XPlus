@@ -150,21 +150,150 @@ export function findNativeFeedRefresh(): HTMLAnchorElement | null {
   return target.origin === location.origin && target.pathname === '/home' ? home : null;
 }
 
+const SUBSCRIPTION_RE = /^(Subscribe to Premium|Upgrade to Premium.*|Get Verified|Try Premium|Verified Organizations|订阅\s*Premium|升级.*Premium|订阅高级会员|订阅服务|认证组织|訂閱\s*Premium|升級.*Premium|訂閱高級會員|訂閱服務|認證組織)$/i;
+const WHO_TO_FOLLOW_RE = /^(Who to follow|You might like|Creators for you|推荐关注|你可能喜欢|值得关注的人|为你推荐的创作者|推薦跟隨|你可能喜歡|跟隨誰)$/i;
+const TRENDS_LABEL_RE = /^(Timeline:\s*(?:Trending now|Explore)|Trending|当前趋势|趋势|趨勢|探索)$/i;
+const TRENDS_HEADING_RE = /^(What’s happening|What's happening|Trending now|Trends for you|Today’s News|Today's News|Breaking News|Live on X|Explore|当前趋势|正在发生|有什么新鲜事|趋势|今日新闻|今日热点|正在直播|正在發生|流行趨勢|趨勢|有什麼新鮮事|今日新聞|今日熱點)$/i;
+
+function isProtectedSidebarBranch(element: Element): boolean {
+  return Boolean(
+    element.matches('[data-xplus-root], nav, form[role="search"]')
+    || element.querySelector('[data-xplus-root], nav, form[role="search"], input[data-testid="SearchBox_Search_Input"], input[type="radio"]'),
+  );
+}
+
+export function resolveSidebarCardTarget(element: HTMLElement): HTMLElement {
+  const sidebar = element.closest<HTMLElement>('[data-testid="sidebarColumn"]');
+  if (!sidebar) return element;
+  let current = element;
+  while (current.parentElement && current.parentElement !== sidebar) {
+    const parent = current.parentElement;
+    if (isProtectedSidebarBranch(parent)) break;
+    const siblings = [...parent.children].filter((child) => child !== current);
+    const hasOtherModule = siblings.some((sibling) =>
+      (sibling.textContent?.trim().length ?? 0) > 0
+      || Boolean(sibling.querySelector('aside, section, nav, form, input, a, button, img, video, [data-xplus-root]')),
+    );
+    if (hasOtherModule) break;
+    current = parent;
+  }
+  return current;
+}
+
+export function findSidebarSlots(scope: ParentNode): HTMLElement[] {
+  const sidebar = scope instanceof HTMLElement && scope.matches('[data-testid="sidebarColumn"]')
+    ? scope
+    : scope.querySelector<HTMLElement>('[data-testid="sidebarColumn"]')
+      ?? (scope instanceof Element ? scope.closest<HTMLElement>('[data-testid="sidebarColumn"]') : null);
+  if (!sidebar) return [];
+
+  const stacks = new Set<HTMLElement>();
+  for (const landmark of sidebar.querySelectorAll<HTMLElement>(
+    'nav, aside, section, [role="complementary"], [data-testid="news_sidebar"], [data-testid*="upsell" i]',
+  )) {
+    if (landmark.closest('[data-xplus-root], form[role="search"]')) continue;
+    let slot = landmark;
+    while (slot.parentElement && slot.parentElement !== sidebar && slot.parentElement.children.length === 1) {
+      slot = slot.parentElement;
+    }
+    if (slot.parentElement && slot.parentElement !== sidebar) {
+      stacks.add(slot.parentElement);
+    }
+  }
+
+  let top: HTMLElement = sidebar;
+  while (top.children.length === 1 && top.firstElementChild instanceof HTMLElement) {
+    top = top.firstElementChild;
+  }
+  if (top !== sidebar && top.children.length > 1) {
+    stacks.add(top);
+    for (const child of top.children) {
+      if (!(child instanceof HTMLElement) || child.querySelector('form[role="search"], input[data-testid="SearchBox_Search_Input"]')) continue;
+      if (child.querySelector('nav')) {
+        let inner = child;
+        while (inner.children.length === 1 && inner.firstElementChild instanceof HTMLElement) {
+          inner = inner.firstElementChild;
+        }
+        if (inner.children.length > 1) stacks.add(inner);
+      }
+    }
+  }
+
+  const raw: HTMLElement[] = [];
+  for (const stack of stacks) {
+    for (const child of stack.children) {
+      if (!(child instanceof HTMLElement) || isProtectedSidebarBranch(child)) continue;
+      raw.push(child);
+    }
+  }
+  return raw.filter((item, index) =>
+    raw.indexOf(item) === index && !raw.some((other) => other !== item && other.contains(item)),
+  );
+}
+
+function hasSidebarDismissButton(element: Element): boolean {
+  if (element.querySelector(
+    '[data-testid*="dismiss" i], button[aria-label*="Dismiss" i], [role="button"][aria-label*="Dismiss" i], button[aria-label*="Close" i], [role="button"][aria-label*="Close" i], button[aria-label*="关闭"], [role="button"][aria-label*="关闭"], button[aria-label*="關閉"], [role="button"][aria-label*="關閉"], button[aria-label*="忽略"], [role="button"][aria-label*="忽略"], button[aria-label*="不感兴趣"], [role="button"][aria-label*="不感兴趣"], button[aria-label*="不感興趣"], [role="button"][aria-label*="不感興趣"]',
+  )) return true;
+  return [...element.querySelectorAll('button svg path, [role="button"] svg path')]
+    .some((path) => {
+      const d = path.getAttribute('d') ?? '';
+      return d.startsWith('M10.59 12') || d.startsWith('M10.586 12') || d.includes('4.54 5.96') || d.startsWith('M18 6L6 18');
+    });
+}
+
 export function classifyCleanable(element: Element): CleanKind | null {
   if (element.closest('[data-xplus-root]')) return null;
   if (element.matches(POST_SELECTOR)) {
-    if (element.querySelector('[data-testid="placementTracking"], [data-testid="promotedIndicator"]')) return 'promoted-post';
+    if (element.closest('[data-testid="placementTracking"]') || element.querySelector('[data-testid="placementTracking"], [data-testid="promotedIndicator"]')) return 'promoted-post';
     const explicit = [...element.querySelectorAll('span')]
       .some((node) => /^(Ad|Promoted|推广|广告|推廣|廣告)$/.test(node.textContent?.trim() ?? '')
         && !node.closest('[data-testid="tweetText"], [data-testid="User-Name"], div[role="link"]'));
     return explicit ? 'promoted-post' : null;
   }
-  if (!element.closest('[data-testid="sidebarColumn"]')) return null;
-  const label = element.getAttribute('aria-label') ?? '';
-  if (/^(Who to follow|推荐关注|值得关注的人|推薦跟隨|跟隨誰)$/.test(label) && element.matches('aside,[role="complementary"]')) return 'who-to-follow';
-  if (/^(Subscribe to Premium|订阅 Premium|订阅高级会员|订阅服务|訂閱 Premium|訂閱高級會員|訂閱服務)$/.test(label) && element.matches('aside,[role="complementary"]')) return 'subscription';
-  if (element.matches('section') && !element.querySelector('form[role="search"], input[data-testid="SearchBox_Search_Input"], aside')
-    && [...element.querySelectorAll('h1,h2')].some((heading) => /^(What’s happening|What's happening|Trending now|当前趋势|正在发生|有什么新鲜事|趋势|正在發生|流行趨勢|趨勢|有什麼新鮮事)$/.test(textOf(heading)))) return 'trends';
+  if (!element.closest('[data-testid="sidebarColumn"]') || isProtectedSidebarBranch(element)) return null;
+
+  const labels = [
+    element.getAttribute('aria-label') ?? '',
+    ...[...element.querySelectorAll('[aria-label]')].map((node) => node.getAttribute('aria-label') ?? ''),
+  ].map((text) => text.trim()).filter(Boolean);
+  const headings = [
+    ...(element.matches('h1, h2, [role="heading"]') ? [element] : []),
+    ...element.querySelectorAll('h1, h2, [role="heading"]'),
+  ].map((node) => textOf(node)).filter(Boolean);
+  const spans = [...element.querySelectorAll('span')]
+    .map((node) => node.textContent?.trim() ?? '')
+    .filter((text) => text.length > 0 && text.length <= 40);
+
+  if (
+    labels.some((label) => SUBSCRIPTION_RE.test(label))
+    || headings.some((heading) => SUBSCRIPTION_RE.test(heading))
+    || spans.some((text) => SUBSCRIPTION_RE.test(text))
+    || element.matches('[data-testid*="upsell" i]')
+    || Boolean(element.querySelector('[data-testid="super-upsell-UpsellCardRenderProperties"], [data-testid*="upsell" i], a[href^="/i/premium_sign_up"], a[href^="/i/verified-orgs-signup"]'))
+  ) return 'subscription';
+
+  if (
+    labels.some((label) => WHO_TO_FOLLOW_RE.test(label))
+    || headings.some((heading) => WHO_TO_FOLLOW_RE.test(heading))
+    || spans.some((text) => WHO_TO_FOLLOW_RE.test(text))
+  ) return 'who-to-follow';
+
+  if (
+    element.matches('[data-testid="news_sidebar"]')
+    || Boolean(element.querySelector('[data-testid="trend"], [data-testid="news_sidebar"], a[href^="/i/events/"]'))
+    || labels.some((label) => TRENDS_LABEL_RE.test(label))
+    || headings.some((heading) => TRENDS_HEADING_RE.test(heading))
+    || spans.some((text) => TRENDS_HEADING_RE.test(text))
+  ) return 'trends';
+
+  // 右侧栏可关闭的新闻/赛事比分动态卡片（如 Today's News、NFL、NBA 等，即使标题仅为普通 span/div），排除含用户列表或媒体相册的上下文卡片
+  if (
+    (element.textContent?.trim().length ?? 0) > 0
+    && !element.querySelector('[data-testid="UserCell"], [data-testid="tweetPhoto"]')
+    && hasSidebarDismissButton(element)
+  ) return 'trends';
+
   return null;
 }
 

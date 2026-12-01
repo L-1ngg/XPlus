@@ -162,7 +162,7 @@ export class HistoryPanel {
     if (this.recentStale && !this.recentLoading) void this.loadRecent();
     // 取侧栏第一张原生卡片所在的那一格，把卡片插在它前面（搜索框之后）
     const sidebar = document.querySelector('[data-testid="sidebarColumn"]');
-    let anchor: Element | null = [...sidebar?.querySelectorAll(':is(aside, section)') ?? []]
+    let anchor: Element | null = [...sidebar?.querySelectorAll(':is(aside, section, [data-testid="news_sidebar"], nav)') ?? []]
       .find((item) => !item.querySelector('form[role="search"], input[data-testid="SearchBox_Search_Input"]')) ?? null;
     while (anchor && anchor.parentElement !== sidebar && anchor.parentElement!.children.length === 1) anchor = anchor.parentElement;
     if (!anchor || !this.recent.length) {
