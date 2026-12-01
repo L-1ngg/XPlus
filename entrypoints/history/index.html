@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/svg+xml" href="/icon/icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon/32.png">
+    <title>浏览历史 · XPlus</title>
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body class="xplus-app">
+    <main class="page">
+      <header class="page-header">
+        <div class="header-copy">
+          <span class="brand">X<span class="brand-plus">Plus</span></span>
+          <h1>浏览历史</h1>
+          <p class="muted">回到看过的内容。保留最近 90 天，按账号分别查看。</p>
+        </div>
+        <nav class="header-nav" aria-label="扩展页面">
+          <button type="button" class="button" data-open-page="options">设置</button>
+        </nav>
+      </header>
+      <p id="recording-notice" class="notice" role="status" aria-live="polite" hidden></p>
+      <form id="filters" class="filters" role="search" aria-label="筛选浏览历史">
+        <div class="filter-top">
+          <label class="field">
+            <span class="field-label">查看账号</span>
+            <select id="account-select" aria-describedby="account-description" disabled><option value="">正在读取账号…</option></select>
+            <span id="account-description" class="hint">仅改变查看范围，不切换 X 登录账号。</span>
+          </label>
+          <label class="field">
+            <span class="field-label">搜索历史</span>
+            <input id="keywords" class="text-input" type="search" maxlength="200" placeholder="搜索正文、作者或引用内容" autocomplete="off" aria-describedby="search-description">
+            <span class="search-meta"><span id="search-description">空格分隔的关键词须全部命中</span><span id="search-count">0 / 200</span></span>
+          </label>
+        </div>
+        <div class="filter-bottom">
+          <label class="field">
+            <span class="field-label">作者用户名</span>
+            <input id="author" class="text-input" type="text" placeholder="@用户名，精确匹配" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span class="field-label">起始浏览日期</span>
+            <input id="date-from" class="text-input" type="date">
+          </label>
+          <label class="field">
+            <span class="field-label">截止浏览日期</span>
+            <input id="date-to" class="text-input" type="date">
+          </label>
+          <button type="reset" class="button button-quiet">重置筛选</button>
+        </div>
+        <p class="hint">作者、日期与关键词同时生效。日期按本地时间计算，截止日期包含当天。</p>
+        <p id="filter-error" class="hint" role="status" hidden></p>
+        <button type="submit" class="button" hidden>搜索</button>
+      </form>
+      <div id="refresh-banner" class="refresh-banner" role="status" hidden>
+        <span>有新的浏览记录。当前列表位置已保留。</span>
+        <button id="refresh-results" type="button" class="button button-small">刷新结果</button>
+      </div>
+      <p id="page-notice" class="notice" role="status" aria-live="polite" hidden></p>
+      <div class="history-toolbar">
+        <label class="selection-label"><input id="select-all" type="checkbox" aria-describedby="selection-limit" disabled><span id="selection-label">选择已加载记录</span></label>
+        <div class="button-row">
+          <button id="delete-selected" type="button" class="button button-danger button-small" aria-describedby="selection-limit" disabled>删除已选 (0)</button>
+          <button id="clear-account" type="button" class="button button-danger button-small" disabled>清空当前账号</button>
+        </div>
+      </div>
+      <p id="selection-limit" class="hint" role="status" aria-live="polite">每次最多选择 1000 条，可分批删除；删除该账号全部历史请使用“清空当前账号”。</p>
+      <div class="history-meta">
+        <span id="result-count" role="status" aria-live="polite">正在读取历史…</span>
+        <span id="query-status"></span>
+      </div>
+      <section id="history-list" class="history-list" aria-label="推文历史" aria-busy="true"></section>
+      <section id="empty-state" class="empty-state" hidden>
+        <h2 id="empty-title">还没有浏览历史</h2>
+        <p id="empty-description" class="muted"></p>
+      </section>
+      <div class="load-more">
+        <button id="load-more" type="button" class="button" disabled hidden>加载更多（50 条）</button>
+        <button id="retry-query" type="button" class="button" hidden>重新查询</button>
+      </div>
+      <section class="export-area" aria-labelledby="export-heading">
+        <div class="export-copy">
+          <h2 id="export-heading">保留一份副本</h2>
+          <p id="export-scope" class="hint">导出当前选择账号的全部未过期历史，不受搜索、作者及日期筛选影响。</p>
+          <p class="hint">UTF-8 JSON Lines（.jsonl），仅在完整读取成功后下载。取消或失败不会生成文件。</p>
+          <p id="export-progress" class="export-progress" role="status" aria-live="polite"></p>
+        </div>
+        <div class="button-row">
+          <button id="export-history" type="button" class="button button-primary" disabled>导出全部历史</button>
+          <button id="cancel-export" type="button" class="button" hidden>取消导出</button>
+        </div>
+      </section>
+      <footer class="fine-print">删除只影响本地浏览历史，不修改 X 原帖、点赞、书签，也不删除推荐回溯快照。历史和设置不上传服务器；远程头像与媒体预览仍需联网。</footer>
+    </main>
+  </body>
+</html>

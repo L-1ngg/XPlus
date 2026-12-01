@@ -1,0 +1,37 @@
+{
+  "name": "xplus",
+  "version": "0.1.15",
+  "private": true,
+  "license": "MIT",
+  "author": "L-1ngg",
+  "type": "module",
+  "description": "X (Twitter) 推荐批次回溯、90 天本地浏览历史、可选页面净化与原生分享链接清理扩展",
+  "homepage": "https://github.com/L-1ngg/XPlus#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/L-1ngg/XPlus.git"
+  },
+  "bugs": {
+    "url": "https://github.com/L-1ngg/XPlus/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wxt -b chrome",
+    "postinstall": "wxt prepare",
+    "check": "tsc --noEmit",
+    "test": "tsx --test 'tests/**/*.test.ts'",
+    "build": "wxt build -b chrome",
+    "zip": "wxt zip -b chrome"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "fake-indexeddb": "6.2.8",
+    "playwright": "1.65.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "wxt": "0.21.5"
+  },
+  "packageManager": "pnpm@12.15.0"
+}

@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# WXT & Build outputs
+.wxt/
+.output/
+dist/
+
+# TypeScript & Test artifacts
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+
+# Logs & Environment
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.env
+.env.*
+!.env.example
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

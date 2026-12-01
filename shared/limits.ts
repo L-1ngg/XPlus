@@ -1,0 +1,10 @@
+export const DAY_MS = 24 * 60 * 60 * 1000;
+export const RETENTION_MS = 90 * DAY_MS;
+export const HISTORY_BUDGET = 100 * 1024 * 1024;
+export const SNAPSHOT_BUDGET = 128 * 1024;
+export const PAGE_SIZE = 50;
+export const MESSAGE_BUDGET = 512 * 1024;
+export const FEED_BATCH_BUDGET = 1024 * 1024;
+export const FEED_BUDGET = 6 * 1024 * 1024;
+export const SESSION_SOFT_LIMIT = 8 * 1024 * 1024;
+export const jsonBytes = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).byteLength;

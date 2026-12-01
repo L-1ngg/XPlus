@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="manifest.open_in_tab" content="true">
+    <link rel="icon" type="image/svg+xml" href="/icon/icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon/32.png">
+    <title>设置 · XPlus</title>
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body class="xplus-app">
+    <main class="page page-narrow">
+      <header class="page-header">
+        <div class="header-copy">
+          <span class="brand">X<span class="brand-plus">Plus</span></span>
+          <h1>设置</h1>
+          <p class="muted">按你的习惯浏览，设置在此浏览器内通用。</p>
+        </div>
+        <nav class="header-nav" aria-label="扩展页面">
+          <button type="button" class="button" data-open-page="history">浏览历史 ↗</button>
+        </nav>
+      </header>
+      <p id="settings-notice" class="notice" role="status" aria-live="polite">正在读取设置…</p>
+      <div class="section">
+        <label class="setting-row">
+          <span class="setting-copy">
+            <span class="setting-name">启用 XPlus</span>
+            <span class="hint">关闭后停止页面增强和新增采集，保留已有历史。</span>
+          </span>
+          <input class="switch" type="checkbox" role="switch" data-setting="enabled" disabled>
+        </label>
+      </div>
+      <section class="section" aria-labelledby="history-heading">
+        <div class="section-heading"><h2 id="history-heading">浏览历史</h2></div>
+        <label class="setting-row">
+          <span class="setting-copy">
+            <span class="setting-name">记录浏览历史</span>
+            <span class="hint">关闭后停止新增和内容补充，不删除已保存记录。</span>
+          </span>
+          <input class="switch" type="checkbox" role="switch" data-setting="historyEnabled" disabled>
+        </label>
+        <div class="section-body">
+          <fieldset class="choice-group" aria-describedby="strategy-description">
+            <legend class="field-label">记录策略</legend>
+            <label class="choice">
+              <input type="radio" name="historyMode" value="detail" data-setting="historyMode" disabled>
+              <span class="setting-copy">
+                <span class="setting-name">只记录打开过详情的推文<span class="badge">默认</span></span>
+                <span class="hint">点开一条推文的详情，并且它在前台实际显示时才记录。</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="historyMode" value="visible" data-setting="historyMode" disabled>
+              <span class="setting-copy">
+                <span class="setting-name">记录所有看到的推文</span>
+                <span class="hint">首页、搜索、个人主页里滚动到屏幕上的推文也会记录，不代表已经阅读。</span>
+              </span>
+            </label>
+          </fieldset>
+          <p id="strategy-description" class="hint">切换只影响之后的浏览，不补录当前页面。</p>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="feed-heading">
+        <div class="section-heading"><h2 id="feed-heading">首页推荐回溯</h2></div>
+        <label class="setting-row">
+          <span class="setting-copy">
+            <span class="setting-name">保留并回看推荐批次</span>
+            <span class="hint">仅用于“为你推荐”。临时快照与浏览历史独立；关闭后恢复实时首页。</span>
+          </span>
+          <input class="switch" type="checkbox" role="switch" data-setting="feedEnabled" disabled>
+        </label>
+      </section>
+      <section class="section" aria-labelledby="cleanup-heading">
+        <div class="section-heading">
+          <h2 id="cleanup-heading">页面净化</h2>
+          <p class="hint">默认全部关闭，只隐藏能够可靠识别的模块。关闭开关会恢复对应内容。</p>
+        </div>
+        <label class="setting-row">
+          <span class="setting-copy"><span class="setting-name">隐藏推广推文</span><span class="hint">仅处理带有明确推广标识的卡片。</span></span>
+          <input class="switch" type="checkbox" role="switch" data-setting="hidePromoted" disabled>
+        </label>
+        <label class="setting-row">
+          <span class="setting-copy"><span class="setting-name">隐藏趋势</span><span class="hint">保留搜索等其他侧栏操作。</span></span>
+          <input class="switch" type="checkbox" role="switch" data-setting="hideTrends" disabled>
+        </label>
+        <label class="setting-row">
+          <span class="setting-copy"><span class="setting-name">隐藏推荐关注</span></span>
+          <input class="switch" type="checkbox" role="switch" data-setting="hideWhoToFollow" disabled>
+        </label>
+        <label class="setting-row">
+          <span class="setting-copy"><span class="setting-name">隐藏订阅推广</span></span>
+          <input class="switch" type="checkbox" role="switch" data-setting="hideSubscription" disabled>
+        </label>
+      </section>
+      <section class="section" aria-labelledby="share-heading">
+        <div class="section-heading"><h2 id="share-heading">分享链接</h2></div>
+        <label class="setting-row">
+          <span class="setting-copy">
+            <span class="setting-name">清理原生复制链接</span>
+            <span class="hint">使用 X 分享菜单的“复制链接”时移除 a、s 参数，保留其他参数。不会读取剪贴板，复制正文不受影响。</span>
+          </span>
+          <input class="switch" type="checkbox" role="switch" data-setting="cleanShareLinks" disabled>
+        </label>
+      </section>
+      <section class="section" aria-labelledby="storage-heading">
+        <div class="section-heading"><h2 id="storage-heading">本地存储</h2></div>
+        <div class="section-body">
+          <div class="storage-summary">
+            <span id="storage-bytes">正在读取占用…</span>
+            <span id="storage-count" class="muted"></span>
+          </div>
+          <meter id="storage-meter" min="0" max="104857600" value="0" aria-label="全部账号历史数据占用"></meter>
+          <p id="storage-warning" class="notice" role="status" hidden></p>
+          <p class="hint">历史保留固定为最近浏览后的 90 × 24 小时，到期立即从查询中排除。全部账号共用 100 MiB 正文预算；达到预算或浏览器实际配额时，暂停会增加占用的写入，不自动删除未过期记录。</p>
+          <p class="hint">头像、图片和视频封面仅保存 URL 引用，不保存媒体文件。临时推荐快照另行管理，关闭浏览器或重新加载扩展后不保证保留。</p>
+          <div class="button-row" style="margin-top: 16px">
+            <button type="button" class="button" id="refresh-status">重新读取状态</button>
+            <button type="button" class="button" data-open-page="history">管理与导出历史 ↗</button>
+          </div>
+        </div>
+      </section>
+      <p id="page-notice" class="notice" role="status" aria-live="polite" hidden></p>
+      <footer class="fine-print">历史和设置仅保存在此浏览器，不上传服务器。显示远程头像、媒体预览及打开原帖仍会产生正常网络访问。切换历史账号不会切换 X 登录账号。</footer>
+    </main>
+  </body>
+</html>
